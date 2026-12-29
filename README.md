@@ -4,7 +4,7 @@ A small study of a scheduler that predicts task runtimes with machine learning, 
 
 ## Main findings
 
-1. **The formula caused the most delay.** With its original weights it added 15 to 19% to the finish time. AI prediction added 1 to 2%, and QAOA 8 to 12%.
+1. **The formula caused the most delay for 6 and 8 tasks.** With its original weights it added 15 to 19% to the finish time. AI prediction added 1 to 2%, and QAOA 8 to 12%. For 4 tasks the formula and QAOA were too close to separate (difference 3.1 points, 95% interval -0.5 to 6.9).
 2. **Tuning two weights almost removed the formula error**, from 15–19% to 0.2% or less on tasks not used for tuning.
 3. **There was a trade-off.** The tuned formula is harder for QAOA. The average shot got worse, but the best of 10 shots improved from 15–19% to 4–6% above the best schedule.
 4. **On a real quantum computer**, one 4-task circuit kept about 65% of the simulator's advantage over random choice.
@@ -51,10 +51,10 @@ Merge sort gains least because its last merge runs on one thread.
 
 Tested on input sizes the model had not seen, with 8-fold cross-validation:
 
-| Model | MAE | R² | Median error |
-|---|---|---|---|
-| **Linear Regression** | 2.5 ms | 0.993 | 4.7% |
-| Random Forest | 10.7 ms | 0.866 | 18.0% |
+| Model | MAE | RMSE | R² | Median error |
+|---|---|---|---|---|
+| **Linear Regression** | 2.5 ms | 5.1 ms | 0.993 | 4.7% |
+| Random Forest | 10.7 ms | 22.9 ms | 0.866 | 18.0% |
 
 The simpler model won. Its features include the expected number of operations on a log scale, which already describes most of how runtime grows.
 
@@ -82,6 +82,7 @@ The circuit had 12 two-qubit gates as written and 18 after the provider fitted i
 
 - Two workers and at most 8 independent tasks. Real schedulers handle far more.
 - Schedules were scored by calculation from measured task times. They were not run end to end, so effects of both workers running together are not included.
+- All task sets were drawn from the same 43 measured task settings, so they share tasks and are not fully independent.
 - The main QAOA experiments used an ideal simulator. The hardware result is one circuit, run once.
 - The hardware interval covers shot-to-shot variation only, not changes in the machine over time.
 - Runtimes came from one shared cloud machine limited to 3.6 CPUs.
@@ -108,6 +109,10 @@ python make_figures.py         # figures
 
 These use the saved measurements. To measure your own machine, run `python benchmark.py` first. The other scripts then use the newest file, so the numbers will change.
 
+On another computer the QAOA numbers can differ slightly, because the parameter search may take a different path. In one repeat on a second machine the averages moved by about 1 point or less and the conclusions stayed the same.
+
+`python execute.py` runs schedules for real, with both workers at the same time, and times each step of the scheduler. It needs at least 3 free CPUs.
+
 ## Files
 
 | Path | Contents |
@@ -117,6 +122,7 @@ These use the saved measurements. To measure your own machine, run `python bench
 | `verify_formulation.py` | Formula, QUBO and Ising conversion, QAOA circuit |
 | `experiment.py`, `improve_formula.py` | Main experiment and tuned weights |
 | `analyze_hardware.py` | Hardware comparison |
+| `execute.py` | Real execution of schedules, time of each step |
 | `results/raw` | Measured runtimes and hardware counts |
 | `docs/PROJECT_SPEC.md` | Original plan. The final study differs: see Limitations |
 
@@ -127,6 +133,10 @@ These use the saved measurements. To measure your own machine, run `python bench
 - [Non-variational quantum approach to job shop scheduling](https://arxiv.org/abs/2510.26859)
 
 This list comes from a short search, not a full literature review, so no claim of novelty is made.
+
+## License
+
+[MIT](LICENSE)
 
 ## Acknowledgements
 
