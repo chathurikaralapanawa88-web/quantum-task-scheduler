@@ -1,0 +1,14 @@
+{
+  "data_type": "measured on real quantum hardware",
+  "job_id": "aws:iqm:qpu:garnet-7ab3-qjob-6b33fcef63e431006c35d3a6",
+  "device": "IQM Garnet (20 qubits, superconducting), through qBraid and AWS",
+  "created_at": "2026-12-29T18:33:24.123000Z",
+  "ended_at": "2026-12-29T18:33:25.540000Z",
+  "shots": 1000,
+  "cost_credits": 175,
+  "submitted_program": {"qubits": 4, "gates": 30, "two_qubit_gates": 12},
+  "executed_program": {"qubits": 5, "gates": 45, "two_qubit_gates": 18},
+  "bit_order": "leftmost bit is q[0]",
+  "counts": {"1000": 23, "1001": 30, "1010": 94, "1011": 71, "1100": 69, "1101": 69, "1110": 169, "1111": 75,
+             "0000": 7, "0001": 8, "0010": 36, "0011": 60, "0100": 23, "0101": 58, "0110": 128, "0111": 80}
+}

@@ -1,0 +1,26 @@
+{
+  "mean_makespan": {
+    "ideal": 9.557701104680605,
+    "hardware": 10.589500000000001,
+    "hardware_95": [
+      10.4254875,
+      10.7585125
+    ],
+    "random": 12.5
+  },
+  "formula_best_rate": {
+    "ideal": 0.1712421364929448,
+    "hardware": 0.169,
+    "random": 0.0625
+  },
+  "true_best_rate": {
+    "ideal": 0.1476058291504013,
+    "hardware": 0.071,
+    "random": 0.0625
+  },
+  "advantage_kept": 0.6493222027983696,
+  "total_variation_distance": {
+    "hardware": 0.26685101400347816,
+    "random": 0.4344942975065976
+  }
+}
