@@ -9,6 +9,7 @@ A small study of a scheduler that predicts task runtimes with machine learning, 
 3. **There was a trade-off.** The tuned formula is harder for QAOA. The average shot got worse, but the best of 10 shots improved from 15–19% to 4–6% above the best schedule.
 4. **On a real quantum computer**, one 4-task circuit kept about 65% of the simulator's advantage over random choice.
 5. **Classical methods are still better at this size.** Exact search always finds the best schedule in about 0.03 ms, and a simple greedy rule is within 2%. This project does not show a quantum advantage.
+6. **Real runs agreed with the calculations.** With both workers running at the same time, average finish times were within 2% of the calculated ones, and the best schedule beat the original formula's choice in all 30 task sets.
 
 ![Extra finish time by source](results/figures/error_sources.png)
 
@@ -78,10 +79,37 @@ One circuit with 4 qubits ran on IQM Garnet with 1,000 shots. The task times in 
 
 The circuit had 12 two-qubit gates as written and 18 after the provider fitted it to the chip. Extra gates usually add noise. For the true best schedule, Garnet was close to random choice.
 
+### Real execution
+
+30 more task sets, each schedule run 5 times with both workers at the same time:
+
+| Tasks | Observed against calculated | Original formula, extra time | Tuned formula, extra time | Greedy, extra time |
+|---|---|---|---|---|
+| 4 | -1.5% | 13.6% | 0.1% | 1.1% |
+| 6 | -1.1% | 17.4% | 0.0% | 0.9% |
+| 8 | -0.3% | 15.7% | 0.3% | 0.4% |
+
+Extra time is measured against the schedule from exact search. Schedules chosen by QAOA were not run.
+
+### Time of each step
+
+Median for 8 tasks:
+
+| Step | Time |
+|---|---|
+| Train the model | 5.9 ms |
+| Predict runtimes | 5.0 ms |
+| Exact search | 0.02 ms |
+| Greedy | 0.02 ms |
+| QAOA parameter search | 627 ms |
+| QAOA circuit: build, transpile, simulate | 7.2 ms |
+
+The parameter search took about 97% of this time. The 8 tasks themselves took about 255 ms to run, so on a simulator, choosing the schedule with QAOA took longer than running it.
+
 ## Limitations
 
 - Two workers and at most 8 independent tasks. Real schedulers handle far more.
-- Schedules were scored by calculation from measured task times. They were not run end to end, so effects of both workers running together are not included.
+- The main experiment scored schedules by calculation from measured task times. The real runs cover 30 other task sets and leave out array setup time.
 - All task sets were drawn from the same 43 measured task settings, so they share tasks and are not fully independent.
 - The main QAOA experiments used an ideal simulator. The hardware result is one circuit, run once.
 - The hardware interval covers shot-to-shot variation only, not changes in the machine over time.
@@ -123,7 +151,7 @@ On another computer the QAOA numbers can differ slightly, because the parameter 
 | `experiment.py`, `improve_formula.py` | Main experiment and tuned weights |
 | `analyze_hardware.py` | Hardware comparison |
 | `execute.py` | Real execution of schedules, time of each step |
-| `results/raw` | Measured runtimes and hardware counts |
+| `results/raw` | Measured runtimes, machine details and hardware counts |
 | `docs/PROJECT_SPEC.md` | Original plan. The final study differs: see Limitations |
 
 ## Related work
